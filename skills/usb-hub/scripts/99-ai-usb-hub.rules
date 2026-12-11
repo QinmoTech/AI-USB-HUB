@@ -1,0 +1,14 @@
+# AI USB HUB —— Linux 免 root 访问规则
+#
+# 安装：
+#   sudo cp 99-ai-usb-hub.rules /etc/udev/rules.d/
+#   sudo udevadm control --reload
+#   sudo udevadm trigger
+#
+# 装好后重新插拔板子，普通用户即可通过 hidapi / /dev/ttyACM* 访问。
+
+# HID 控制通道（port 电源开关、固件下载）
+SUBSYSTEM=="hidraw", ATTRS{idVendor}=="1a86", ATTRS{idProduct}=="fe0c", MODE="0666", GROUP="plugdev"
+
+# CDC 虚拟串口（数据透传）
+SUBSYSTEM=="tty", ATTRS{idVendor}=="1a86", ATTRS{idProduct}=="fe0c", MODE="0666", GROUP="plugdev"

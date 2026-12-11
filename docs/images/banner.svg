@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300" width="1200" height="300" role="img" aria-label="AI USB HUB">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b1220"/>
+      <stop offset="0.55" stop-color="#111c32"/>
+      <stop offset="1" stop-color="#0d2a26"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#4d8dff"/>
+      <stop offset="1" stop-color="#2ec98a"/>
+    </linearGradient>
+    <linearGradient id="chipbg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.10"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0.04"/>
+    </linearGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="#ffffff" stroke-opacity="0.045" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <rect width="1200" height="300" fill="url(#bg)"/>
+  <rect width="1200" height="300" fill="url(#grid)"/>
+  <circle cx="1050" cy="40" r="180" fill="#4d8dff" opacity="0.07"/>
+  <circle cx="150" cy="290" r="150" fill="#2ec98a" opacity="0.06"/>
+
+  <!-- 标题 -->
+  <text x="72" y="112" font-family="Segoe UI,Inter,Helvetica,Arial,sans-serif" font-size="56" font-weight="700" fill="#ffffff" letter-spacing="0.5">AI USB HUB</text>
+  <rect x="72" y="130" width="150" height="4" rx="2" fill="url(#accent)"/>
+  <text x="72" y="174" font-family="Segoe UI,Inter,Helvetica,Arial,sans-serif" font-size="21" fill="#9fb3d9">3-Port USB Hub with Per-Port Power Control</text>
+  <text x="72" y="204" font-family="Segoe UI,Inter,Helvetica,Arial,sans-serif" font-size="16" fill="#6f82a5">CH32V203 RISC-V · USB HID + CDC · Open firmware and tooling</text>
+
+  <!-- 标签 -->
+  <g font-family="Segoe UI,Inter,Helvetica,Arial,sans-serif" font-size="14" fill="#cfe0ff">
+    <rect x="72" y="228" width="150" height="32" rx="16" fill="url(#chipbg)" stroke="#4d8dff" stroke-opacity="0.45"/>
+    <text x="92" y="249">RISC-V RV32IMAC</text>
+    <rect x="238" y="228" width="128" height="32" rx="16" fill="url(#chipbg)" stroke="#2ec98a" stroke-opacity="0.45"/>
+    <text x="258" y="249">HID + CDC</text>
+    <rect x="382" y="228" width="132" height="32" rx="16" fill="url(#chipbg)" stroke="#8b6cff" stroke-opacity="0.45"/>
+    <text x="402" y="249">WebHID UI</text>
+    <rect x="530" y="228" width="170" height="32" rx="16" fill="url(#chipbg)" stroke="#ffb454" stroke-opacity="0.45"/>
+    <text x="550" y="249">USB Bootloader</text>
+  </g>
+
+  <!-- 右侧图形：一进三出 -->
+  <g transform="translate(880,52)">
+    <rect x="0" y="0" width="250" height="196" rx="18" fill="#ffffff" opacity="0.035" stroke="#ffffff" stroke-opacity="0.10"/>
+    <!-- 上游 -->
+    <rect x="18" y="82" width="30" height="32" rx="6" fill="#4d8dff"/>
+    <path d="M48 98h34" stroke="#4d8dff" stroke-width="4" stroke-linecap="round"/>
+    <!-- hub 主体 -->
+    <rect x="82" y="48" width="52" height="100" rx="10" fill="#ffffff" opacity="0.92"/>
+    <path d="M134 70h26M134 98h26M134 126h26" stroke="#ffffff" stroke-width="5" stroke-linecap="round" opacity="0.85"/>
+    <!-- 三个下游 -->
+    <rect x="160" y="54" width="70" height="32" rx="7" fill="#2ec98a"/>
+    <rect x="160" y="82" width="70" height="32" rx="7" fill="#2ec98a" opacity="0.78"/>
+    <rect x="160" y="110" width="70" height="32" rx="7" fill="#2ec98a" opacity="0.56"/>
+  </g>
+</svg>

@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI USB HUB · 控制台</title>
+<style>
+  :root{
+    --bg:#0b0f17;
+    --panel:rgba(255,255,255,.045);
+    --panel-2:rgba(255,255,255,.075);
+    --stroke:rgba(255,255,255,.10);
+    --txt:#e8edf6;
+    --dim:#8b97ad;
+    --on:#38e08b;
+    --off:#556077;
+    --accent:#4d8dff;
+    --warn:#ffb020;
+    --err:#ff5c7a;
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    margin:0;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    color:var(--txt);
+    background:
+      radial-gradient(1100px 600px at 12% -10%, rgba(77,141,255,.20), transparent 60%),
+      radial-gradient(900px 500px at 100% 0%, rgba(56,224,139,.13), transparent 55%),
+      var(--bg);
+    min-height:100%;
+    padding:32px 22px 56px;
+  }
+  .wrap{max-width:1080px;margin:0 auto;}
+
+  /* ---------- 顶栏 ---------- */
+  header{
+    display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+    margin-bottom:26px;
+  }
+  .logo{
+    width:46px;height:46px;border-radius:13px;flex:0 0 auto;
+    background:linear-gradient(145deg,#4d8dff,#38e08b);
+    display:grid;place-items:center;font-size:22px;
+    box-shadow:0 8px 26px rgba(77,141,255,.35);
+  }
+  h1{font-size:21px;margin:0;letter-spacing:.2px;font-weight:650;}
+  .sub{font-size:12.5px;color:var(--dim);margin-top:3px;letter-spacing:.3px;}
+  .spacer{flex:1 1 auto;}
+
+  .pill{
+    display:inline-flex;align-items:center;gap:8px;
+    padding:8px 15px;border-radius:999px;
+    background:var(--panel);border:1px solid var(--stroke);
+    font-size:13px;color:var(--dim);
+  }
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--off);transition:.3s;}
+  .pill.live .dot{background:var(--on);box-shadow:0 0 0 0 rgba(56,224,139,.7);animation:pulse 2s infinite;}
+  .pill.live{color:var(--txt);border-color:rgba(56,224,139,.35);}
+  @keyframes pulse{
+    0%{box-shadow:0 0 0 0 rgba(56,224,139,.55);}
+    70%{box-shadow:0 0 0 9px rgba(56,224,139,0);}
+    100%{box-shadow:0 0 0 0 rgba(56,224,139,0);}
+  }
+
+  button{
+    font:inherit;color:var(--txt);cursor:pointer;
+    border-radius:11px;border:1px solid var(--stroke);
+    background:var(--panel-2);padding:11px 20px;
+    transition:transform .12s ease, background .2s, border-color .2s, opacity .2s;
+  }
+  button:hover:not(:disabled){background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.2);}
+  button:active:not(:disabled){transform:scale(.97);}
+  button:disabled{opacity:.42;cursor:not-allowed;}
+  button.primary{
+    background:linear-gradient(145deg,#4d8dff,#3a6fe0);border-color:transparent;
+    box-shadow:0 8px 22px rgba(77,141,255,.32);font-weight:600;
+  }
+  button.primary:hover:not(:disabled){background:linear-gradient(145deg,#5c98ff,#4378ea);}
+
+  /* ---------- 卡片 ---------- */
+  .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;}
+  @media (max-width:760px){ .grid{grid-template-columns:1fr;} }
+  .card{
+    position:relative;overflow:hidden;min-height:172px;
+    background:var(--panel);border:1px solid var(--stroke);
+    border-radius:18px;padding:22px;
+    backdrop-filter:blur(12px);
+    transition:border-color .25s, background .25s, transform .25s;
+  }
+  .card:hover{transform:translateY(-2px);}
+  .card.is-on{border-color:rgba(56,224,139,.42);background:rgba(56,224,139,.055);}
+  .card .glow{
+    position:absolute;inset:-40% -60% auto auto;width:220px;height:220px;border-radius:50%;
+    background:radial-gradient(circle,rgba(56,224,139,.30),transparent 68%);
+    opacity:0;transition:opacity .45s;pointer-events:none;
+  }
+  .card.is-on .glow{opacity:1;}
+
+  .card h3{margin:0;font-size:16px;font-weight:640;display:flex;align-items:center;gap:9px;}
+  .card .tag{
+    font-size:11px;color:var(--dim);border:1px solid var(--stroke);
+    border-radius:7px;padding:2px 7px;font-weight:400;letter-spacing:.4px;
+  }
+  .card p.desc{margin:9px 0 20px;font-size:12.5px;color:var(--dim);line-height:1.6;min-height:34px;}
+
+  .row{display:flex;align-items:center;justify-content:space-between;gap:14px;}
+
+  /* 开关 */
+  .switch{
+    --w:62px;--h:34px;
+    position:relative;width:var(--w);height:var(--h);flex:0 0 auto;
+    border-radius:999px;background:rgba(255,255,255,.10);
+    border:1px solid var(--stroke);cursor:pointer;
+    transition:background .3s,border-color .3s;
+  }
+  .switch:disabled{opacity:.4;cursor:not-allowed;}
+  .switch::after{
+    content:"";position:absolute;top:3px;left:3px;
+    width:26px;height:26px;border-radius:50%;
+    background:#cfd8e6;transition:transform .28s cubic-bezier(.4,1.4,.5,1), background .28s;
+    box-shadow:0 2px 7px rgba(0,0,0,.4);
+  }
+  .switch[aria-checked="true"]{
+    background:linear-gradient(145deg,rgba(56,224,139,.9),rgba(34,190,120,.9));
+    border-color:transparent;
+  }
+  .switch[aria-checked="true"]::after{transform:translateX(28px);background:#fff;}
+
+  .state{font-size:13px;font-weight:600;letter-spacing:.6px;}
+  .state.on{color:var(--on);}
+  .state.off{color:var(--dim);}
+
+  /* ---------- 数据透传终端 ---------- */
+  .serial{margin-top:26px;}
+  .serial .bar{
+    display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px;
+  }
+  .serial h2{font-size:14px;margin:0;font-weight:600;color:var(--dim);letter-spacing:.6px;}
+  select{
+    font:inherit;font-size:13px;color:var(--txt);
+    background:var(--panel-2);border:1px solid var(--stroke);
+    border-radius:10px;padding:9px 12px;cursor:pointer;outline:none;
+  }
+  select:focus{border-color:rgba(77,141,255,.6);}
+  .term{
+    height:300px;overflow-y:auto;
+    background:rgba(0,0,0,.48);border:1px solid var(--stroke);border-radius:14px;
+    padding:14px 16px;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    font-size:12.5px;line-height:1.7;white-space:pre-wrap;word-break:break-all;
+    color:#9fe8bd;
+  }
+  .term::-webkit-scrollbar{width:8px;}
+  .term::-webkit-scrollbar-thumb{background:rgba(255,255,255,.14);border-radius:8px;}
+  .term .sys{color:#6b7791;}
+  .sendbar{display:flex;gap:10px;margin-top:12px;}
+  .sendbar input[type=text]{
+    flex:1 1 auto;font:inherit;font-size:13.5px;color:var(--txt);
+    background:var(--panel-2);border:1px solid var(--stroke);border-radius:11px;
+    padding:12px 15px;outline:none;font-family:ui-monospace,Consolas,monospace;
+  }
+  .sendbar input[type=text]:focus{border-color:rgba(77,141,255,.6);}
+  .sendbar input[type=text]:disabled{opacity:.45;}
+  .counters{font-size:12px;color:var(--dim);margin-top:10px;display:flex;gap:20px;flex-wrap:wrap;}
+  .counters b{color:#9fe8bd;font-weight:600;}
+  .chk{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--dim);cursor:pointer;user-select:none;}
+  .chk input{accent-color:#4d8dff;width:15px;height:15px;cursor:pointer;}
+  /* ---------- 日志 ---------- */
+  .console{margin-top:22px;}
+  .console .head{
+    display:flex;align-items:center;gap:10px;margin-bottom:10px;
+  }
+  .console .head h2{font-size:14px;margin:0;font-weight:600;color:var(--dim);letter-spacing:.6px;}
+  .log{
+    height:260px;overflow-y:auto;
+    background:rgba(0,0,0,.34);border:1px solid var(--stroke);border-radius:14px;
+    padding:14px 16px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    font-size:12.5px;line-height:1.85;
+  }
+  .log div{white-space:pre-wrap;word-break:break-word;}
+  .log .t{color:#5d6880;}
+  .log .tx{color:#7fb3ff;}
+  .log .rx{color:var(--on);}
+  .log .er{color:var(--err);}
+  .log .info{color:var(--warn);}
+  .log::-webkit-scrollbar{width:8px;}
+  .log::-webkit-scrollbar-thumb{background:rgba(255,255,255,.14);border-radius:8px;}
+
+  .hint{
+    margin-top:22px;font-size:12.5px;color:var(--dim);line-height:1.85;
+    border-left:3px solid rgba(77,141,255,.5);padding-left:14px;
+  }
+  .hint code{
+    background:rgba(255,255,255,.08);padding:1.5px 6px;border-radius:6px;
+    font-family:ui-monospace,Consolas,monospace;font-size:12px;color:#cfe0ff;
+  }
+  .warnbox{
+    display:none;margin-bottom:20px;padding:14px 18px;border-radius:13px;
+    background:rgba(255,92,122,.10);border:1px solid rgba(255,92,122,.35);
+    font-size:13px;line-height:1.7;color:#ffc6d1;
+  }
+  .warnbox.show{display:block;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="logo">⚡</div>
+    <div>
+      <h1>AI USB HUB · 控制台</h1>
+      <div class="sub">CH32V203 · USB HID 控制通道 · 三路独立供电</div>
+    </div>
+    <div class="spacer"></div>
+    <span class="pill" id="pill"><span class="dot"></span><span id="pillTxt">未连接</span></span>
+    <button class="primary" id="btnConnect">连接设备</button>
+  </header>
+
+  <div class="warnbox" id="warn"></div>
+
+  <div class="grid" id="ports">
+    <div class="card" data-port="1">
+      <div class="glow"></div>
+      <h3>USB 端口 1 <span class="tag">PA0</span></h3>
+      <p class="desc">下游 USB-A 口，经 MT9700 负载开关供电</p>
+      <div class="row">
+        <span class="state off" data-state>已关闭</span>
+        <div class="switch" role="switch" aria-checked="false" data-switch tabindex="0"></div>
+      </div>
+    </div>
+
+    <div class="card" data-port="2">
+      <div class="glow"></div>
+      <h3>USB 端口 2 <span class="tag">PA1</span></h3>
+      <p class="desc">下游 USB-A 口，经 MT9700 负载开关供电</p>
+      <div class="row">
+        <span class="state off" data-state>已关闭</span>
+        <div class="switch" role="switch" aria-checked="false" data-switch tabindex="0"></div>
+      </div>
+    </div>
+
+    <div class="card" data-port="3">
+      <div class="glow"></div>
+      <h3>USB 端口 3 <span class="tag">PA4</span></h3>
+      <p class="desc">下游 USB-A 口，经 MT9700 负载开关供电</p>
+      <div class="row">
+        <span class="state off" data-state>已关闭</span>
+        <div class="switch" role="switch" aria-checked="false" data-switch tabindex="0"></div>
+      </div>
+    </div>
+
+    <div class="card" data-port="ext">
+      <div class="glow"></div>
+      <h3>外部电源 <span class="tag">PA6</span></h3>
+      <p class="desc">5–30V 外部输入，PMOS 开关，与 USB VBUS 隔离</p>
+      <div class="row">
+        <span class="state off" data-state>已关闭</span>
+        <div class="switch" role="switch" aria-checked="false" data-switch tabindex="0"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="serial">
+    <div class="bar">
+      <h2>数据透传 · COM 串口</h2>
+      <div class="spacer"></div>
+      <select id="baud">
+        <option value="9600">9600</option>
+        <option value="19200">19200</option>
+        <option value="38400">38400</option>
+        <option value="57600">57600</option>
+        <option value="115200" selected>115200</option>
+        <option value="230400">230400</option>
+        <option value="460800">460800</option>
+        <option value="921600">921600</option>
+      </select>
+      <button class="primary" id="btnSerial">连接串口</button>
+      <button id="btnTermClear">清空</button>
+    </div>
+    <div class="term" id="term"><span class="sys">未连接。点击「连接串口」，选择 VID 0x1A86 / PID 0xFE0C 的 USB 串行设备（COM 口）。</span></div>
+    <div class="sendbar">
+      <input type="text" id="txInput" placeholder="输入要发送的数据，回车发送…" disabled>
+      <label class="chk"><input type="checkbox" id="crlf" checked> 追加 CRLF</label>
+      <button id="btnSend" disabled>发送</button>
+    </div>
+    <div class="counters">
+      <span>已发送 <b id="txBytes">0</b> 字节</span>
+      <span>已接收 <b id="rxBytes">0</b> 字节</span>
+      <span id="serialState">串口未连接</span>
+    </div>
+  </div>
+  <div class="console">
+    <div class="head">
+      <h2>通信日志</h2>
+      <div class="spacer"></div>
+      <button id="btnStatus" disabled>刷新状态</button>
+      <button id="btnClear">清空</button>
+    </div>
+    <div class="log" id="log"></div>
+  </div>
+
+  <div class="hint">
+    使用 <b>WebHID</b> 直接与设备通信，无需安装驱动或后台服务。<br>
+    需要 <b>Chrome / Edge 89+</b>，并通过 <code>file://</code> 或 <code>http://localhost</code> 打开本页面。<br>
+    设备为 <code>VID 0x1A86 / PID 0xFE0C</code>，首次连接时浏览器会弹出授权窗口。<br>
+    注意：端口默认关闭，因为三路 10µF 同时充电的涌流会干扰 USB；建议按需逐路打开。
+  </div>
+
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  const VID = 0x1A86, PID = 0xFE0C;
+  const REPORT_LEN = 64;
+
+  let device = null;
+  let busy = false;
+  const pending = [];          // 等待回复的请求
+  const $ = s => document.querySelector(s);
+  const logEl = $("#log"), pill = $("#pill"), pillTxt = $("#pillTxt");
+  const btnConnect = $("#btnConnect"), btnStatus = $("#btnStatus"), btnClear = $("#btnClear");
+
+  /* ---------------- 日志 ---------------- */
+  function stamp(){
+    const d = new Date();
+    return d.toLocaleTimeString("zh-CN", {hour12:false});
+  }
+  function log(kind, text){
+    const line = document.createElement("div");
+    const cls = {tx:"tx", rx:"rx", er:"er", info:"info"}[kind] || "";
+    line.innerHTML = `<span class="t">${stamp()}</span> ` +
+                     `<span class="${cls}">${escapeHtml(text)}</span>`;
+    logEl.appendChild(line);
+    logEl.scrollTop = logEl.scrollHeight;
+  }
+  function escapeHtml(s){
+    return String(s).replace(/[&<>]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+  }
+
+  /* ---------------- 设备连接 ---------------- */
+  function setConnected(ok, name){
+    pill.classList.toggle("live", ok);
+    pillTxt.textContent = ok ? (name || "已连接") : "未连接";
+    btnConnect.textContent = ok ? "断开" : "连接设备";
+    btnStatus.disabled = !ok;
+    document.querySelectorAll("[data-switch]").forEach(el => { el.disabled = !ok; });
+    document.querySelectorAll(".card").forEach(c => {
+      if(!ok){ c.classList.remove("is-on"); }
+    });
+    if(!ok){
+      document.querySelectorAll("[data-state]").forEach(el => {
+        el.textContent = "未知"; el.className = "state off";
+      });
+    }
+  }
+
+  async function connect(){
+    if(!("hid" in navigator)){
+      showWarn("当前浏览器不支持 WebHID。请使用 Chrome 或 Edge（89 及以上版本）。");
+      return;
+    }
+    try{
+      const [dev] = await navigator.hid.requestDevice({ filters:[{ vendorId:VID, productId:PID }] });
+      if(!dev) return;
+      if(!dev.opened) await dev.open();
+      device = dev;
+      device.addEventListener("inputreport", onReport);
+      device.addEventListener("disconnect", onDisconnect);
+      setConnected(true, dev.productName || "AI USB HUB");
+      log("info", `已连接 ${dev.productName || ""} (VID 0x${VID.toString(16)} PID 0x${PID.toString(16)})`);
+      showWarn("");
+      await refresh();
+      startPolling();
+    }catch(e){
+      log("er", "连接失败: " + e.message);
+    }
+  }
+
+  function onDisconnect(e){
+    if(e.device === device){
+      device = null;
+      stopPolling();
+      setConnected(false);
+      log("er", "设备已断开");
+    }
+  }
+
+  async function disconnect(){
+    stopPolling();
+    if(device){
+      try{ await device.close(); }catch(_){}
+      device = null;
+    }
+    setConnected(false);
+    log("info", "已断开连接");
+  }
+
+  /* ---------------- 命令收发 ---------------- */
+  function onReport(e){
+    const data = new Uint8Array(e.data.buffer, e.data.byteOffset, e.data.byteLength);
+    // 全 0 是保活报告，忽略
+    if(data.every(b => b === 0)) return;
+    let end = data.length;
+    while(end > 0 && (data[end-1] === 0)) end--;
+    const text = new TextDecoder().decode(data.subarray(0, end));
+    const req = pending.shift();
+    if(req){
+      clearTimeout(req.timer);
+      req.resolve(text);
+    }
+    log("rx", "← " + text.replace(/\r?\n$/, ""));
+  }
+
+  function sendCmd(text, timeoutMs = 1200){
+    return new Promise((resolve, reject) => {
+      if(!device){ reject(new Error("未连接")); return; }
+      const buf = new Uint8Array(REPORT_LEN);
+      const payload = new TextEncoder().encode(text + "\r\n");
+      buf.set(payload.subarray(0, REPORT_LEN), 0);
+
+      const req = { resolve, reject };
+      req.timer = setTimeout(() => {
+        const i = pending.indexOf(req);
+        if(i >= 0) pending.splice(i, 1);
+        reject(new Error("等待回复超时"));
+      }, timeoutMs);
+      pending.push(req);
+
+      log("tx", "→ " + text);
+      device.sendReport(0, buf).catch(err => {
+        clearTimeout(req.timer);
+        const i = pending.indexOf(req);
+        if(i >= 0) pending.splice(i, 1);
+        reject(err);
+      });
+    });
+  }
+
+  /* ---------------- 状态解析 ---------------- */
+  const PIDX = { "1":1, "2":2, "3":3, "ext":4 };
+
+  function applyStatus(text){
+    // 形如: PORT1=ON PORT2=OFF PORT3=ON EXT=OFF
+    const m = text.match(/PORT1=(\w+)\s+PORT2=(\w+)\s+PORT3=(\w+)\s+EXT=(\w+)/i);
+    if(!m) return false;
+    const states = { "1":m[1], "2":m[2], "3":m[3], "ext":m[4] };
+    for(const key in states){
+      setCard(key, states[key].toUpperCase() === "ON");
+    }
+    return true;
+  }
+
+  function setCard(key, on){
+    const card = document.querySelector(`.card[data-port="${key}"]`);
+    if(!card) return;
+    card.classList.toggle("is-on", on);
+    const sw = card.querySelector("[data-switch]");
+    if(sw) sw.setAttribute("aria-checked", on ? "true" : "false");
+    const st = card.querySelector("[data-state]");
+    if(st){
+      st.textContent = on ? "已开启" : "已关闭";
+      st.className = "state " + (on ? "on" : "off");
+    }
+  }
+
+  async function refresh(){
+    if(!device) return;
+    try{
+      const r = await enqueue(() => sendCmd("STATUS"));
+      if(!applyStatus(r)) log("er", "无法解析状态: " + r.trim());
+    }catch(e){
+      log("er", "状态查询失败: " + e.message);
+    }
+  }
+
+  /* ---------------- 轮询（同时充当保活） ---------------- */
+  let pollTimer = null;
+  function startPolling(){
+    stopPolling();
+    pollTimer = setInterval(() => { if(device && !busy) refresh(); }, 3000);
+  }
+  function stopPolling(){
+    if(pollTimer){ clearInterval(pollTimer); pollTimer = null; }
+  }
+
+  /* ---------------- 开关交互 ---------------- */
+  /* 所有 HID 命令串行执行，避免轮询和手动点击互相打断 */
+  let chain = Promise.resolve();
+  function enqueue(fn){
+    const next = chain.then(fn, fn);
+    chain = next.catch(() => {});
+    return next;
+  }
+
+  async function toggleSwitch(card){
+    if(!device) return;
+    const key = card.dataset.port;
+    const sw = card.querySelector("[data-switch]");
+    const nowOn = sw.getAttribute("aria-checked") === "true";
+    const want = !nowOn;
+    const cmd = key === "ext"
+      ? `EXT ${want ? "ON" : "OFF"}`
+      : `PORT ${PIDX[key]} ${want ? "ON" : "OFF"}`;
+
+    // 先让界面立刻响应（乐观更新），失败再回滚
+    setCard(key, want);
+    try{
+      const r = await enqueue(() => sendCmd(cmd));
+      if(!/^OK/i.test(r)){
+        log("er", "命令被拒绝: " + r.trim());
+        setCard(key, nowOn);
+      }
+      const s = await enqueue(() => sendCmd("STATUS"));
+      applyStatus(s);
+    }catch(e){
+      log("er", "操作失败: " + e.message);
+      setCard(key, nowOn);
+    }
+  }
+
+  document.querySelectorAll(".card").forEach(card => {
+    const sw = card.querySelector("[data-switch]");
+    if(!sw) return;
+    sw.addEventListener("click", () => toggleSwitch(card));
+    sw.addEventListener("keydown", ev => {
+      if(ev.key === " " || ev.key === "Enter"){ ev.preventDefault(); toggleSwitch(card); }
+    });
+  });
+
+  /* ---------------- 按钮 ---------------- */
+  btnConnect.addEventListener("click", () => {
+    device ? disconnect() : connect();
+  });
+  btnStatus.addEventListener("click", refresh);
+  btnClear.addEventListener("click", () => { logEl.innerHTML = ""; });
+
+  function showWarn(msg){
+    const el = $("#warn");
+    el.textContent = msg;
+    el.classList.toggle("show", !!msg);
+  }
+
+  /* ================= 数据透传（Web Serial） ================= */
+  const termEl = $("#term"), txInput = $("#txInput");
+  const btnSerial = $("#btnSerial"), btnSend = $("#btnSend"), btnTermClear = $("#btnTermClear");
+  const baudSel = $("#baud"), crlfChk = $("#crlf");
+  const txBytesEl = $("#txBytes"), rxBytesEl = $("#rxBytes"), serialState = $("#serialState");
+
+  let sport = null, swriter = null, sreader = null;
+  let serialOn = false, txBytes = 0, rxBytes = 0;
+
+  function termSys(text, cls){
+    const span = document.createElement("span");
+    span.className = cls || "sys";
+    span.textContent = text;
+    if(termEl.firstChild && termEl.firstChild.nodeType === 1 &&
+       termEl.firstChild.classList.contains("sys") && termEl.children.length === 1){
+      termEl.innerHTML = "";
+    }
+    termEl.appendChild(span);
+    termEl.scrollTop = termEl.scrollHeight;
+  }
+  function termData(text){
+    termEl.appendChild(document.createTextNode(text));
+    termEl.scrollTop = termEl.scrollHeight;
+  }
+  function setSerialUI(on){
+    serialOn = on;
+    btnSerial.textContent = on ? "断开串口" : "连接串口";
+    txInput.disabled = !on;
+    btnSend.disabled = !on;
+    baudSel.disabled = on;
+    serialState.textContent = on ? ("串口已连接 @" + baudSel.value) : "串口未连接";
+    serialState.style.color = on ? "var(--on)" : "var(--dim)";
+  }
+
+  async function connectSerial(){
+    if(!("serial" in navigator)){
+      showWarn("当前浏览器不支持 Web Serial，请使用 Chrome 或 Edge（89+）。");
+      return;
+    }
+    try{
+      const p = await navigator.serial.requestPort({
+        filters:[{ usbVendorId:VID, usbProductId:PID }]
+      });
+      if(!p) return;
+      await p.open({ baudRate: parseInt(baudSel.value, 10) });
+      sport = p;
+      swriter = p.writable.getWriter();
+      setSerialUI(true);
+      termSys(`[${stamp()}] 串口已打开 @ ${baudSel.value} 8N1\n`, "sys");
+      readLoop();
+    }catch(e){
+      termSys(`[${stamp()}] 打开失败: ${e.message}\n`, "sys");
+    }
+  }
+
+  async function readLoop(){
+    const decoder = new TextDecoder();
+    while(serialOn && sport && sport.readable){
+      try{
+        sreader = sport.readable.getReader();
+        while(serialConnectedOk()){
+          const { value, done } = await sreader.read();
+          if(done) break;
+          if(value && value.length){
+            rxBytes += value.length;
+            rxBytesEl.textContent = rxBytes;
+            termData(decoder.decode(value, { stream:true }));
+          }
+        }
+      }catch(e){
+        if(serialOn) termSys(`\n[${stamp()}] 读取中断: ${e.message}\n`, "sys");
+      }finally{
+        try{ sreader && sreader.releaseLock(); }catch(_){}
+        sreader = null;
+      }
+      if(!serialOn) break;
+      await new Promise(r => setTimeout(r, 120));
+    }
+  }
+  function serialConnectedOk(){ return serialOn && sport; }
+
+  async function disconnectSerial(){
+    serialOn = false;
+    try{ sreader && await sreader.cancel(); }catch(_){}
+    try{ swriter && swriter.releaseLock(); }catch(_){}
+    swriter = null;
+    try{ sport && await sport.close(); }catch(_){}
+    sport = null;
+    setSerialUI(false);
+    termSys(`\n[${stamp()}] 串口已关闭\n`, "sys");
+  }
+
+  async function sendSerial(){
+    if(!serialOn || !swriter) return;
+    let text = txInput.value;
+    if(!text && text !== "0") return;
+    if(crlfChk.checked) text += "\r\n";
+    const data = new TextEncoder().encode(text);
+    try{
+      await swriter.write(data);
+      txBytes += data.length;
+      txBytesEl.textContent = txBytes;
+      termData(text);
+      txInput.value = "";
+    }catch(e){
+      termSys(`\n[${stamp()}] 发送失败: ${e.message}\n`, "sys");
+    }
+  }
+
+  btnSerial.addEventListener("click", () => { serialOn ? disconnectSerial() : connectSerial(); });
+  btnSend.addEventListener("click", sendSerial);
+  txInput.addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); sendSerial(); } });
+  btnTermClear.addEventListener("click", () => { termEl.innerHTML = ""; });
+  setSerialUI(false);
+  /* ---------------- 启动 ---------------- */
+  if(!("hid" in navigator)){
+    showWarn("当前浏览器不支持 WebHID，请改用 Chrome 或 Edge。");
+    btnConnect.disabled = true;
+  }
+  setConnected(false);
+  log("info", "就绪 — 点击「连接设备」并选择 VID 0x1A86 / PID 0xFE0C");
+
+  // 页面已授权过的话自动重连
+  (async () => {
+    try{
+      const devs = await navigator.hid.getDevices();
+      const dev = devs.find(d => d.vendorId === VID && d.productId === PID);
+      if(dev){
+        if(!dev.opened) await dev.open();
+        device = dev;
+        dev.addEventListener("inputreport", onReport);
+        dev.addEventListener("disconnect", onDisconnect);
+        setConnected(true, dev.productName || "AI USB HUB");
+        log("info", "自动重连成功");
+        await refresh();
+        startPolling();
+      }
+    }catch(_){}
+  })();
+})();
+</script>
+</body>
+</html>

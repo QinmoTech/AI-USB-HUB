@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 700" width="1100" height="700" role="img" aria-label="Web control panel layout">
+  <defs>
+    <linearGradient id="win" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#141b28"/>
+      <stop offset="1" stop-color="#0f151f"/>
+    </linearGradient>
+    <linearGradient id="on" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2ec98a"/>
+      <stop offset="1" stop-color="#1fa873"/>
+    </linearGradient>
+    <style>
+      .t{font-family:Segoe UI,Inter,Helvetica,Arial,sans-serif;fill:#e8eefc}
+      .s{font-family:Segoe UI,Inter,Helvetica,Arial,sans-serif;fill:#7f90ad}
+      .mono{font-family:Consolas,'Cascadia Mono',monospace;fill:#8ef0bb}
+    </style>
+  </defs>
+
+  <rect width="1100" height="700" rx="14" fill="url(#win)"/>
+
+  <!-- 顶栏 -->
+  <rect x="0" y="0" width="1100" height="60" rx="14" fill="#1b2431"/>
+  <rect x="0" y="46" width="1100" height="14" fill="#1b2431"/>
+  <circle cx="26" cy="24" r="5" fill="#ff5f57"/>
+  <circle cx="46" cy="24" r="5" fill="#febc2e"/>
+  <circle cx="66" cy="24" r="5" fill="#28c840"/>
+  <text x="90" y="30" class="t" font-size="15" font-weight="600">AI USB HUB 控制台</text>
+  <rect x="900" y="14" width="96" height="32" rx="16" fill="#123528" stroke="#2ec98a" stroke-opacity="0.5"/>
+  <circle cx="920" cy="30" r="4" fill="#2ec98a"/>
+  <text x="932" y="35" class="s" font-size="12" fill="#4ddba0">已连接</text>
+  <text x="1010" y="35" class="s" font-size="12">刷新</text>
+
+  <!-- 四张电源卡片 -->
+  <g>
+    <!-- card 1 ON -->
+    <rect x="32" y="84" width="240" height="152" rx="12" fill="#132a22" stroke="#2ec98a" stroke-opacity="0.55"/>
+    <text x="56" y="118" class="s" font-size="12" letter-spacing="1">PORT 1</text>
+    <text x="56" y="152" class="t" font-size="20" font-weight="600">USB-A 端口</text>
+    <text x="56" y="178" class="s" font-size="12">PA0 · MT9700</text>
+    <rect x="56" y="196" width="60" height="26" rx="13" fill="url(#on)"/>
+    <circle cx="103" cy="209" r="10" fill="#ffffff"/>
+    <text x="128" y="214" class="t" font-size="13" fill="#4ddba0">ON</text>
+
+    <!-- card 2 OFF -->
+    <rect x="292" y="84" width="240" height="152" rx="12" fill="#18202e" stroke="#2a3548"/>
+    <text x="316" y="118" class="s" font-size="12" letter-spacing="1">PORT 2</text>
+    <text x="316" y="152" class="t" font-size="20" font-weight="600">USB-A 端口</text>
+    <text x="316" y="178" class="s" font-size="12">PA1 · MT9700</text>
+    <rect x="316" y="196" width="60" height="26" rx="13" fill="#2a3548"/>
+    <circle cx="329" cy="209" r="10" fill="#8fa0bf"/>
+    <text x="388" y="214" class="s" font-size="13">OFF</text>
+
+    <!-- card 3 OFF -->
+    <rect x="552" y="84" width="240" height="152" rx="12" fill="#18202e" stroke="#2a3548"/>
+    <text x="576" y="118" class="s" font-size="12" letter-spacing="1">PORT 3</text>
+    <text x="576" y="152" class="t" font-size="20" font-weight="600">USB-A 端口</text>
+    <text x="576" y="178" class="s" font-size="12">PA4 · MT9700</text>
+    <rect x="576" y="196" width="60" height="26" rx="13" fill="#2a3548"/>
+    <circle cx="589" cy="209" r="10" fill="#8fa0bf"/>
+    <text x="648" y="214" class="s" font-size="13">OFF</text>
+
+    <!-- card 4 ON -->
+    <rect x="812" y="84" width="240" height="152" rx="12" fill="#2a2118" stroke="#ffb454" stroke-opacity="0.55"/>
+    <text x="836" y="118" class="s" font-size="12" letter-spacing="1">EXT PWR</text>
+    <text x="836" y="152" class="t" font-size="20" font-weight="600">外部电源</text>
+    <text x="836" y="178" class="s" font-size="12">PA6 · PMOS</text>
+    <rect x="836" y="196" width="60" height="26" rx="13" fill="#b8873a"/>
+    <circle cx="883" cy="209" r="10" fill="#ffffff"/>
+    <text x="908" y="214" class="t" font-size="13" fill="#ffc978">ON</text>
+  </g>
+
+  <!-- 串口面板 -->
+  <rect x="32" y="264" width="660" height="386" rx="12" fill="#151d2a" stroke="#2a3548"/>
+  <text x="56" y="298" class="t" font-size="15" font-weight="600">串口透传</text>
+  <rect x="470" y="278" width="90" height="28" rx="6" fill="#1e2838" stroke="#2a3548"/>
+  <text x="482" y="297" class="s" font-size="12">115200 ▾</text>
+  <rect x="572" y="278" width="96" height="28" rx="6" fill="#1e2838" stroke="#2a3548"/>
+  <text x="584" y="297" class="s" font-size="12">追加 CRLF</text>
+  <text x="56" y="326" class="s" font-size="12">COM92 · 115200 8N1 · 已连接</text>
+
+  <rect x="56" y="340" width="612" height="240" rx="8" fill="#0b1119" stroke="#202a3a"/>
+  <g class="mono" font-size="13">
+    <text x="72" y="368">-&gt; AT+INFO</text>
+    <text x="72" y="392">&lt;- OK  fw=1.0.2</text>
+    <text x="72" y="416">-&gt; hello hub</text>
+    <text x="72" y="440">&lt;- hello hub</text>
+    <text x="72" y="464" fill="#7f90ad">-&gt; _</text>
+  </g>
+  <rect x="56" y="536" width="420" height="34" rx="8" fill="#0b1119" stroke="#2a3548"/>
+  <text x="72" y="558" class="s" font-size="13">输入要发送的内容…</text>
+  <rect x="492" y="536" width="90" height="34" rx="8" fill="#2d6cf6"/>
+  <text x="518" y="558" class="t" font-size="13">发送</text>
+  <rect x="594" y="536" width="74" height="34" rx="8" fill="#1e2838" stroke="#2a3548"/>
+  <text x="608" y="558" class="s" font-size="13">清空</text>
+
+  <!-- 日志面板 -->
+  <rect x="712" y="264" width="356" height="386" rx="12" fill="#151d2a" stroke="#2a3548"/>
+  <text x="736" y="298" class="t" font-size="15" font-weight="600">通信日志</text>
+  <rect x="954" y="278" width="94" height="28" rx="6" fill="#1e2838" stroke="#2a3548"/>
+  <text x="972" y="297" class="s" font-size="12">清空日志</text>
+  <rect x="736" y="314" width="308" height="312" rx="8" fill="#0b1119" stroke="#202a3a"/>
+  <g font-family="Consolas,'Cascadia Mono',monospace" font-size="11.5">
+    <text x="750" y="340" fill="#6d8fc7">→ STATUS</text>
+    <text x="750" y="362" fill="#8ef0bb">← PORT1=ON PORT2=OFF</text>
+    <text x="750" y="384" fill="#8ef0bb">  PORT3=OFF EXT=ON</text>
+    <text x="750" y="406" fill="#6d8fc7">→ PORT 2 ON</text>
+    <text x="750" y="428" fill="#8ef0bb">← OK</text>
+    <text x="750" y="450" fill="#6d8fc7">→ STATUS</text>
+    <text x="750" y="472" fill="#8ef0bb">← PORT1=ON PORT2=ON</text>
+    <text x="750" y="494" fill="#8ef0bb">  PORT3=OFF EXT=ON</text>
+    <text x="750" y="516" fill="#6d8fc7">→ EXT OFF</text>
+    <text x="750" y="538" fill="#8ef0bb">← OK</text>
+  </g>
+
+  <!-- 状态栏 -->
+  <rect x="0" y="672" width="1100" height="28" rx="0" fill="#111823"/>
+  <text x="32" y="691" class="s" font-size="11.5">HID 已连接 · VID 1A86 PID FE0C · 串口 COM92 · 发送 128 B / 接收 128 B</text>
+  <circle cx="1058" cy="686" r="4" fill="#2ec98a"/>
+  <text x="970" y="691" class="s" font-size="11.5">轮询 3 s</text>
+</svg>

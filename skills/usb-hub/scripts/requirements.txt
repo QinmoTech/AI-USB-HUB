@@ -1,0 +1,9 @@
+# usb-hub 技能的可选依赖
+#
+# Windows 上 HID 控制零依赖（脚本内置 ctypes 后端），只有串口功能需要 pyserial。
+# Linux / macOS 上 HID 需要 hidapi。
+#
+#   pip install -r requirements.txt
+#
+hidapi>=0.14 ; sys_platform != "win32"
+pyserial>=3.5

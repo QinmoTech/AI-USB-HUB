@@ -1,0 +1,29 @@
+# 构建产物
+build/
+*.o
+*.elf
+*.map
+*.hex
+*.lst
+
+# 工具链 / IDE
+.vscode/
+.idea/
+*.su
+*.d
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# 操作系统
+Thumbs.db
+.DS_Store
+desktop.ini
+
+# 临时文件
+*.tmp
+*.log
+~$*

@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 620" width="1200" height="620" role="img" aria-label="AI USB HUB block diagram">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#6f82a5"/>
+    </marker>
+    <marker id="arrowG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#2ec98a"/>
+    </marker>
+    <marker id="arrowO" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#ffb454"/>
+    </marker>
+    <style>
+      .box{stroke-width:1.5;rx:12}
+      .t{font-family:Segoe UI,Inter,Helvetica,Arial,sans-serif;fill:#e8eefc}
+      .s{font-family:Segoe UI,Inter,Helvetica,Arial,sans-serif;fill:#8fa0bf}
+      .lbl{font-family:Segoe UI,Inter,Helvetica,Arial,sans-serif;font-size:12px;fill:#6f82a5}
+      .wire{fill:none;stroke-width:2.5;stroke-linecap:round}
+    </style>
+  </defs>
+
+  <rect width="1200" height="620" fill="#0e1420"/>
+
+  <!-- 标题 -->
+  <text x="40" y="48" class="t" font-size="24" font-weight="700">System block diagram</text>
+  <text x="40" y="72" class="s" font-size="14">FE1.1S 4-port hub · CH32V203 controller · per-port load switches</text>
+
+  <!-- 主机 -->
+  <rect x="40" y="120" width="150" height="86" class="box" fill="#1b2740" stroke="#4d8dff" stroke-opacity="0.6"/>
+  <text x="60" y="152" class="t" font-size="16" font-weight="600">USB Host</text>
+  <text x="60" y="176" class="s" font-size="13">USB-C · J1</text>
+  <text x="60" y="194" class="s" font-size="12">DP/DM + VBUS</text>
+
+  <!-- FE1.1S -->
+  <rect x="290" y="100" width="200" height="126" class="box" fill="#16233a" stroke="#4d8dff" stroke-opacity="0.75"/>
+  <text x="310" y="132" class="t" font-size="18" font-weight="700">FE1.1S</text>
+  <text x="310" y="156" class="s" font-size="13">USB 2.0 hub controller</text>
+  <text x="310" y="178" class="s" font-size="12">1 upstream · 4 downstream</text>
+  <text x="310" y="200" class="lbl">BUSJ = GND → bus-powered</text>
+
+  <path d="M190 163H282" class="wire" stroke="#4d8dff" marker-end="url(#arrow)"/>
+  <text x="205" y="152" class="lbl">upstream</text>
+
+  <!-- 三个端口 -->
+  <g>
+    <rect x="620" y="60" width="220" height="66" class="box" fill="#12283a" stroke="#2ec98a" stroke-opacity="0.55"/>
+    <text x="640" y="88" class="t" font-size="15" font-weight="600">USB-A  Port 1</text>
+    <text x="640" y="110" class="s" font-size="12">J2 · MT9700 · EN = PA0</text>
+
+    <rect x="620" y="150" width="220" height="66" class="box" fill="#12283a" stroke="#2ec98a" stroke-opacity="0.55"/>
+    <text x="640" y="178" class="t" font-size="15" font-weight="600">USB-A  Port 2</text>
+    <text x="640" y="200" class="s" font-size="12">J4 · MT9700 · EN = PA1</text>
+
+    <rect x="620" y="240" width="220" height="66" class="box" fill="#12283a" stroke="#2ec98a" stroke-opacity="0.55"/>
+    <text x="640" y="268" class="t" font-size="15" font-weight="600">USB-A  Port 3</text>
+    <text x="640" y="290" class="s" font-size="12">J5 · MT9700 · EN = PA4</text>
+  </g>
+
+  <path d="M490 150H612" class="wire" stroke="#2ec98a" marker-end="url(#arrowG)"/>
+  <path d="M490 183H612" class="wire" stroke="#2ec98a" marker-end="url(#arrowG)"/>
+  <path d="M490 216V273H612" class="wire" stroke="#2ec98a" marker-end="url(#arrowG)"/>
+  <text x="500" y="140" class="lbl">DP/DM</text>
+
+  <!-- MCU -->
+  <rect x="290" y="330" width="200" height="150" class="box" fill="#1a1f3d" stroke="#7c8cff" stroke-opacity="0.7"/>
+  <text x="310" y="362" class="t" font-size="17" font-weight="700">CH32V203F6P6</text>
+  <text x="310" y="386" class="s" font-size="13">RISC-V · 32 KB flash</text>
+  <text x="310" y="408" class="s" font-size="12">USBD on PA11/PA12</text>
+  <text x="310" y="430" class="s" font-size="12">USART2 on PA2/PA3</text>
+  <text x="310" y="452" class="lbl">HID control + CDC bridge</text>
+
+  <!-- MCU 接 hub port1 -->
+  <path d="M390 330V232" class="wire" stroke="#7c8cff" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
+  <text x="398" y="290" class="lbl">hub port 1 (on-board)</text>
+
+  <!-- MCU 到负载开关 -->
+  <path d="M490 400H560V273" class="wire" stroke="#ffb454" marker-end="url(#arrowO)"/>
+  <text x="500" y="392" class="lbl">PA0/PA1/PA4</text>
+
+  <!-- 外部电源 -->
+  <rect x="880" y="140" width="150" height="80" class="box" fill="#2a2118" stroke="#ffb454" stroke-opacity="0.6"/>
+  <text x="900" y="170" class="t" font-size="14" font-weight="600">J7  IN 5–30V</text>
+  <text x="900" y="192" class="s" font-size="12">external supply</text>
+
+  <rect x="880" y="250" width="150" height="80" class="box" fill="#2a2118" stroke="#ffb454" stroke-opacity="0.6"/>
+  <text x="900" y="280" class="t" font-size="14" font-weight="600">Q1 PMOS</text>
+  <text x="900" y="302" class="s" font-size="12">gate ← PA6</text>
+
+  <rect x="880" y="360" width="150" height="80" class="box" fill="#2a2118" stroke="#ffb454" stroke-opacity="0.6"/>
+  <text x="900" y="390" class="t" font-size="14" font-weight="600">J8  OUT</text>
+  <text x="900" y="412" class="s" font-size="12">switched 2 A</text>
+
+  <path d="M955 220V242" class="wire" stroke="#ffb454" marker-end="url(#arrowO)"/>
+  <path d="M955 330V352" class="wire" stroke="#ffb454" marker-end="url(#arrowO)"/>
+  <path d="M620 400H800V280H872" class="wire" stroke="#ffb454" stroke-dasharray="5 4" marker-end="url(#arrowO)"/>
+  <text x="660" y="392" class="lbl">PA6 enable</text>
+
+  <!-- 图例 -->
+  <g font-family="Segoe UI,Inter,Helvetica,Arial,sans-serif" font-size="12" fill="#8fa0bf">
+    <line x1="40" y1="545" x2="80" y2="545" stroke="#4d8dff" stroke-width="2.5"/>
+    <text x="88" y="549">USB 2.0 data</text>
+    <line x1="210" y1="545" x2="250" y2="545" stroke="#2ec98a" stroke-width="2.5"/>
+    <text x="258" y="549">port power</text>
+    <line x1="360" y1="545" x2="400" y2="545" stroke="#ffb454" stroke-width="2.5"/>
+    <text x="408" y="549">enable / control</text>
+    <line x1="530" y1="545" x2="570" y2="545" stroke="#7c8cff" stroke-width="2.5" stroke-dasharray="5 4"/>
+    <text x="578" y="549">on-board USB link</text>
+  </g>
+  <text x="40" y="590" class="lbl">External supply is fully isolated from USB VBUS. Each downstream port has its own load switch and 10 µF output capacitor.</text>
+</svg>
