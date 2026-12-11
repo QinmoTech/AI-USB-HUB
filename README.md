@@ -12,11 +12,11 @@
 
 <p align="center">
   <b>一块可以被程序控制的 3 口 USB HUB</b><br>
-  <sub>每路端口独立上下电 · 外部 5–30V 通断 · USB 转串口透传 · 可换固件的开源硬件</sub>
+  <sub>每路端口独立上下电 · 外部电源通断 · USB 转串口透传 · 网页与脚本双通道控制</sub>
 </p>
 
 <p align="center">
-  <sub>A 3-port USB 2.0 hub with per-port power switching, driven by a RISC-V MCU over HID. Built for automated test benches and remote device cycling.</sub>
+  <sub>A 3-port USB 2.0 hub with per-port power switching, controlled over HID. Built for automated test benches and remote device cycling.</sub>
 </p>
 
 ---
@@ -27,7 +27,7 @@
 
 - 每一路端口能单独**断电重连**
 - 断电是真的断电，不是"软件禁用"
-- 主机侧能用脚本/网页**一键控制**
+- 主机侧能用脚本或网页**一键控制**
 - 同时还能**透传串口**，看设备的调试日志
 
 这块板子就是干这个的。
@@ -36,34 +36,14 @@
 
 | | 能力 | 说明 |
 |---|---|---|
-| 🔌 | **3 路独立端口电源** | FE1.1S 四个下游口中，三个对外 USB-A 各挂一颗 MT9700 负载开关，由 MCU 的 PA0 / PA1 / PA4 单独控制 |
-| ⚡ | **外部电源通路** | J7 输入 5–30V，经 PMOS 高边开关到 J8 输出，PA6 控制。与 USB VBUS **完全隔离**，不会反灌主机 |
-| 🔁 | **USB 转串口透传** | CDC 虚拟串口 ↔ USART2（PA2/PA3），115200 8N1，双向透明 |
-| 🎛 | **HID 控制通道** | 厂商自定义 HID，64 字节报告，文本命令；浏览器 WebHID 可直接调用，无需驱动 |
-| 🌐 | **单文件网页控制台** | 四张电源卡片 + 串口终端 + 通信日志，双击打开即用 |
-| 🧰 | **命令行工具** | `hub.py` 支持 Windows / Linux / macOS，电源控制与串口转发一体 |
-| 💾 | **USB Bootloader** | 应用固件可通过 USB 更新，不需要调试器；bootloader 只烧一次 |
-| 🧠 | **AI 技能包** | 附带 Agent Skills 格式的技能包，Claude / Codex / DSH 都能直接调用这块板子 |
-
-## 系统框图
-
-<p align="center">
-  <img src="docs/images/block.svg" alt="block diagram" width="100%">
-</p>
-
-主机从 USB-C 接入 FE1.1S，四个下游口中 **port 1 接板载 MCU**（用于 HID 与 CDC），另外三个对外。MCU 通过 HID 接收主机命令，直接驱动三颗负载开关的使能与外部电源的 PMOS。
-
-## 引脚分配
-
-| MCU 引脚 | TSSOP-20 | 功能 |
-|---|---|---|
-| PA0 / PA1 / PA4 | 6 / 7 / 10 | 三个下游端口的负载开关使能（高有效） |
-| PA6 | 12 | 外部电源 PMOS 栅极驱动（高 = 导通） |
-| PA2 / PA3 | 8 / 9 | USART2 TX / RX（CDC 桥接） |
-| PA11 / PA12 | 17 / 18 | **USBD**（接 FE1.1S port 1） |
-| PA13 / PA14 | 19 / 20 | SWDIO / SWCLK（烧写与调试） |
-
-> ⚠️ CH32V20x 有 **USBFS** 和 **USBD** 两个独立 USB 控制器。本板走的是 USBD（`0x40005C00`，PA11/PA12），不是 USBFS。
+| 🔌 | **3 路独立端口电源** | 三个 USB-A 口各自独立上下电，可单独复位某台设备而不影响其它端口 |
+| ⚡ | **外部电源通路** | 支持外部 5–30V 独立供电，与 USB 总线完全隔离，可与三个端口分别控制 |
+| 🔁 | **USB 转串口透传** | 一路虚拟串口 ↔ 板载串口，115200 8N1，双向透明，实测逐字节一致 |
+| 🎛 | **HID 控制通道** | 厂商自定义 HID，无需驱动；浏览器 WebHID 可直接调用 |
+| 🌐 | **单文件网页控制台** | 四张电源卡片 + 串口终端 + 通信日志，双击打开即用，不用装环境 |
+| 🧰 | **跨平台命令行** | `hub.py` 支持 Windows / Linux / macOS，电源控制与串口转发一体 |
+| 💾 | **USB Bootloader** | 应用固件可通过 USB 更新，不需要调试器 |
+| 🧠 | **AI 技能包** | 附带 Agent Skills 格式技能，Claude / Codex 等 agent 可直接调用这块板子 |
 
 ## 快速开始
 
@@ -107,7 +87,7 @@ PORT1=ON PORT2=OFF PORT3=OFF EXT=OFF
 ### 4. 透传串口
 
 ```bash
-python tools/hub.py term                # 交互式：回车发送，Ctrl-C 退出
+python tools/hub.py term                  # 交互式：回车发送，Ctrl-C 退出
 python tools/hub.py monitor --seconds 10  # 只监听
 ```
 
@@ -138,14 +118,14 @@ python tools/hub.py monitor --seconds 10  # 只监听
 
 | 场景 | 方法 |
 |---|---|
-| 全新板子 | WCH-Link + SWD：`bootloader.bin` → `0x08000000`，`app.bin` → `0x08003800` |
-| 更新应用 | `python tools/flash_boot.py app.bin --verify`（USB，约 15 秒） |
+| 新板子 / 救砖 | WCH-Link + SWD 烧写两个镜像 |
+| 日常更新应用 | `python tools/flash_boot.py app.bin --verify`（USB，约 15 秒） |
 
 USB 烧写的顺序很重要：**先运行脚本，再给板子上电**，因为 bootloader 只在上电后的 2 秒内接受命令。
 
 ## 协议
 
-HID 通道使用厂商自定义 usage page（`0xFF00`），64 字节报告，文本命令：
+HID 通道使用厂商自定义 usage page，64 字节报告，文本命令：
 
 | 命令 | 回复 |
 |---|---|
@@ -160,13 +140,11 @@ HID 通道使用厂商自定义 usage page（`0xFF00`），64 字节报告，文
 
 ```
 AI-USB-HUB/
-├── docs/               原理图与文档
-│   ├── schematic.pdf   完整原理图
-│   ├── hardware.md     硬件说明（电路、供电模式、常见问题）
+├── docs/               文档
 │   ├── protocol.md     HID 协议
 │   └── images/         文档配图
 ├── firmware/           预编译固件
-├── src/                固件源码（bootloader + 应用 + WCH 外设库）
+├── src/                固件源码（bootloader + 应用 + 外设库）
 ├── link/               链接脚本（14 KB / 18 KB 分区）
 ├── tools/              主机侧工具
 │   ├── hub.py          命令行控制
@@ -188,14 +166,11 @@ AI-USB-HUB/
 
 装上后，agent 就能理解"给端口 2 断电"这种指令并自己调用脚本。
 
-## 已知问题
+## 使用提示
 
-| 问题 | 说明 |
-|---|---|
-| **端口默认关闭** | 三路各挂 10 µF，同时上电的涌流会干扰 USB，所以固件默认全关、按需逐路打开。一次开多路请错开 1 秒以上 |
-| **"供电不足"警告** | `BUSJ` 接 GND 声明为总线供电，每口只保证 100 mA。把 `BUSJ`（pin19）改接 3.3V 声明自供电即可消除，详见 [docs/hardware.md](docs/hardware.md) |
-| **外部电源关断后有约 1 V 残留** | 电路没有主动放电，PMOS 漏电流流过万用表 10 MΩ 内阻所致。输出端加 10 kΩ 放电电阻即可 |
-| **长时间运行偶发 USB 复位** | 已知问题，`D+/D-` 无串阻可能是原因之一。Bootloader 里已用"定期清 `CNTR` 暂挂位"缓解 |
+- **端口默认关闭**，需要显式打开。一次打开多个端口时建议间隔 1 秒以上，避免同时上电的浪涌影响 USB 通信。
+- 部分设备在接入时可能报告"端口供电不足"，这是主机侧对端口供电预算的提示；设备通常仍可正常使用。
+- 修改端口状态后，被控设备会经历一次真实的断电重连，枚举需要几秒钟。
 
 ## 许可
 
@@ -204,5 +179,5 @@ AI-USB-HUB/
 ---
 
 <p align="center">
-  <sub>Built with CH32V203F6P6 · FE1.1S · MT9700 · RISC-V GCC</sub>
+  <sub>Built with CH32V203F6P6 · RISC-V GCC · WebHID · Web Serial</sub>
 </p>

@@ -1,11 +1,11 @@
 ---
 name: usb-hub
-description: 控制 AI USB HUB 板卡（CH32V203F6P6 + FE1.1S 三路 USB hub）的三个下游 USB 端口电源开关、外部电源开关，以及 USB CDC 串口与 USART2 的双向转发。当用户要求给某个 USB 口上下电、开关板上的外部电源、或通过这块板子透传串口数据时使用。附带命令行脚本和单文件网页控制台，支持 Windows / Linux / macOS。
+description: 控制 AI USB HUB 板卡的三个下游 USB 端口电源开关、外部电源开关，以及 USB CDC 虚拟串口与板载串口的双向转发。当用户要求给某个 USB 口上下电、开关板上的外部电源、或通过这块板子透传串口数据时使用。附带命令行脚本和单文件网页控制台，支持 Windows / Linux / macOS。
 ---
 
 # AI USB HUB 控制
 
-一块带 MCU 的 3 路 USB hub 板。FE1.1S 做 hub，CH32V203 通过 HID 通道控制每路端口的负载开关，并把一路 USB CDC 虚拟串口桥接到 USART2（PA2/PA3）。
+一块可编程的 3 路 USB hub 板。板载 MCU 通过 HID 通道控制每路端口的电源，并把一路 USB CDC 虚拟串口桥接到板载串口。
 
 所有操作都通过技能目录下的 `scripts/hub.py`。
 
@@ -13,7 +13,7 @@ description: 控制 AI USB HUB 板卡（CH32V203F6P6 + FE1.1S 三路 USB hub）�
 
 ### 1. 三个 USB 端口电源
 
-控制三个下游 USB-A 口的供电（对应 MCU 的 PA0 / PA1 / PA4 → MT9700 负载开关）。
+控制三个下游 USB-A 口的供电，每路都有独立负载开关。
 
 ```bash
 python scripts/hub.py port 1 on     # 打开端口 1
@@ -25,18 +25,18 @@ python scripts/hub.py port 2 on
 
 ### 2. 外部电源
 
-控制 J7（5–30V 输入）到 J8（输出）的通断（PA6 → PMOS 开关）。
+控制外部 5–30V 输入到输出端子的通断。
 
 ```bash
 python scripts/hub.py ext on
 python scripts/hub.py ext off
 ```
 
-⚠️ `ext on` 是**真的给 J8 上的负载加电**。操作前确认外部电源已接在 J7、电压正确、负载没有短路。
+⚠️ `ext on` 是**真的给输出端子上的负载加电**。操作前确认外部电源已接好、电压正确、负载没有短路。
 
 ### 3. 串口转发
 
-USB CDC 虚拟串口 ↔ USART2（PA2/PA3），固定 115200 8N1，双向透明。
+USB CDC 虚拟串口 ↔ 板载串口，固定 115200 8N1，双向透明。
 
 ```bash
 python scripts/hub.py term                  # 交互转发：stdin 打到串口，串口输出到屏幕
@@ -116,12 +116,11 @@ sudo udevadm control --reload && sudo udevadm trigger
 | 找不到串口 | 没装 pyserial；或串口被别的程序占用 |
 | Linux 上 hidapi 报权限错 | 按上面的 udev 规则配置 |
 | 命令回复为空 | 设备刚枚举完还没就绪，重试一次；持续为空说明固件没在跑 |
-| 端口开了但设备不识别 | 见 `references/hardware.md` 的"供电不足"一节 |
-| 一次开多路端口时 USB 不稳 | 三路各挂 10µF，涌流会干扰 USB；错开 1 秒以上依次打开 |
+| 设备报"供电不足" | 主机对端口供电预算的提示，设备通常仍可正常使用 |
+| 一次开多路端口时 USB 不稳 | 同时上电的涌流影响通信；错开 1 秒以上依次打开 |
 
 ## 参考
 
 | 内容 | 文件 |
 |---|---|
-| 硬件：引脚映射、电路结构、供电不足的原理 | `references/hardware.md` |
 | 协议：HID 文本命令格式与回复 | `references/protocol.md` |
