@@ -1,97 +1,121 @@
 <p align="center">
-  <img src="docs/images/banner.svg" alt="AI USB HUB" width="100%">
+  <img src="docs/images/ai-usb-hub.webp" width="100%" alt="AI USB HUB · 让 AI 自己重启开发板。浅绿色外壳与电路板分层展开，再合拢旋转。">
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/firmware-CH32V203-4d8dff?style=flat-square" alt="firmware">
-  <img src="https://img.shields.io/badge/ISA-RV32IMAC-2ec98a?style=flat-square" alt="isa">
-  <img src="https://img.shields.io/badge/USB-2.0%20Full--Speed-4d8dff?style=flat-square" alt="usb">
-  <img src="https://img.shields.io/badge/ports-3%20%C3%97%20USB--A%20switched-2ec98a?style=flat-square" alt="ports">
-  <img src="https://img.shields.io/badge/license-MIT-8b6cff?style=flat-square" alt="license">
+  <a href="#快速上手"><b>快速上手</b></a> &nbsp;·&nbsp; <a href="#接入-ai">接入 AI</a> &nbsp;·&nbsp; <a href="firmware/README.md">固件下载</a> &nbsp;·&nbsp; <a href="docs/protocol.md">通信协议</a>
 </p>
 
-<p align="center">
-  <b>一块可以被程序控制的 3 口 USB HUB</b><br>
-  <sub>每路端口独立上下电 · 外部电源通断 · USB 转串口透传 · 网页与脚本双通道控制</sub>
-</p>
+## 板子又卡了，AI 还得等你来拔线？
 
-<p align="center">
-  <sub>A 3-port USB 2.0 hub with per-port power switching, controlled over HID. Built for automated test benches and remote device cycling.</sub>
-</p>
+凌晨 02:17，开发板卡死了。AI 能读日志、改代码、重新编译，可手边的普通 USB Hub 没有供电控制接口。只要重启还得靠人拔线，整晚的测试就只能等到天亮。
 
----
+**用 AI USB HUB，两条命令就能让开发板断电重启。** 接好串口后，AI 或测试脚本可以读取启动日志，确认板子恢复，再跑一次失败的用例。
 
-## 为什么需要它
+![固件烧录后的冷启动验证，以及凌晨设备无响应时的无人值守复测](docs/images/debug-scenarios.jpg)
 
-普通 USB HUB 只能整体供电。当你要**自动化一个需要反复插拔的设备**时（刷机、回归测试、无人值守的老化测试），你需要的是：
+- **新固件真的跑起来了吗？** 烧录完成后，让开发板断电重启。把启动日志上报的版本号与目标版本比对，确认新固件能冷启动。
+- **夜间测试卡住了怎么办？** 测试脚本先保存超时前的日志，再让 HUB 重启开发板。等串口重新输出就绪信号，重跑失败的用例并记录结果。
 
-- 每一路端口能单独**断电重连**
-- 断电是真的断电，不是"软件禁用"
-- 主机侧能用脚本或网页**一键控制**
-- 同时还能**透传串口**，看设备的调试日志
+## 快速上手
 
-这块板子就是干这个的。
+将 HUB 接到电脑，把由 USB 供电的开发板接到 1 号口。**端口默认关闭**，第一次使用时先打开供电。若开发板还有其他供电路径，仅切断 USB 供电可能无法让它重启。
 
-## 特性
+### 用网页试一次
 
-| | 能力 | 说明 |
-|---|---|---|
-| 🔌 | **3 路独立端口电源** | 三个 USB-A 口各自独立上下电，可单独复位某台设备而不影响其它端口 |
-| ⚡ | **外部电源通路** | 支持外部 5–30V 独立供电，与 USB 总线完全隔离，可与三个端口分别控制 |
-| 🔁 | **USB 转串口透传** | 一路虚拟串口 ↔ 板载串口，115200 8N1，双向透明，实测逐字节一致 |
-| 🎛 | **HID 控制通道** | 厂商自定义 HID，无需驱动；浏览器 WebHID 可直接调用 |
-| 🌐 | **单文件网页控制台** | 四张电源卡片 + 串口终端 + 通信日志，双击打开即用，不用装环境 |
-| 🧰 | **跨平台命令行** | `hub.py` 支持 Windows / Linux / macOS，电源控制与串口转发一体 |
-| 💾 | **USB Bootloader** | 应用固件可通过 USB 更新，不需要调试器 |
-| 🧠 | **AI 技能包** | 附带 Agent Skills 格式技能，Claude / Codex 等 agent 可直接调用这块板子 |
+1. [下载仓库](https://github.com/QinmoTech/AI-USB-HUB/archive/refs/heads/main.zip)并解压，用 Chrome 或 Edge 打开本地的 [hub_control.html](tools/hub_control.html)。
+2. 点击「连接设备」，选择 `AI USB HUB`，打开 1 号口。关闭再打开这个端口，观察开发板的电源指示灯。
+3. 要看启动日志，先将开发板的调试串口接到 HUB 的 UART，再点击「连接串口」，选择 HUB 对应的串口。保持终端连接，重复一次断电和上电。
 
-## 快速开始
+<details>
+<summary>查看网页控制台和本地启动方式</summary>
 
-### 1. 装依赖
+![网页控制台示意图，包含电源开关、串口终端和通信日志](docs/images/ui-preview.svg)
+
+如果浏览器限制本地文件使用 WebHID，在仓库根目录运行以下命令，再访问 `http://127.0.0.1:8000/hub_control.html`。
 
 ```bash
-pip install pyserial        # 串口转发必需
-pip install hidapi          # Linux / macOS 需要；Windows 无需（内置实现）
+python -m http.server 8000 --bind 127.0.0.1 --directory tools
 ```
 
-Linux 还要让普通用户能访问设备：
+</details>
+
+### 用命令行重启开发板
+
+在仓库根目录执行。Windows 可直接控制电源，Linux 和 macOS 先运行 `python -m pip install hidapi`。使用串口功能还需安装 `pyserial`。
+
+<details>
+<summary>Linux 用户配置设备访问权限</summary>
 
 ```bash
 sudo cp skills/usb-hub/scripts/99-ai-usb-hub.rules /etc/udev/rules.d/
 sudo udevadm control --reload && sudo udevadm trigger
 ```
 
-### 2. 控制电源
+</details>
 
 ```bash
-python tools/hub.py port 1 on       # 打开端口 1
-python tools/hub.py port 1 off      # 关闭（设备会断开重连）
-python tools/hub.py ext on          # 打开外部电源
-python tools/hub.py status          # 查看四路状态
+python tools/hub.py status       # 查看当前供电状态
+python tools/hub.py port 1 on    # 首次使用时打开 1 号口
 ```
 
-```
-PORT1=ON PORT2=OFF PORT3=OFF EXT=OFF
-```
-
-### 3. 或者用网页
-
-<p align="center">
-  <img src="docs/images/ui-preview.svg" alt="web control panel" width="92%">
-  <br>
-  <sub>网页控制台界面示意（<code>tools/hub_control.html</code>）</sub>
-</p>
-
-用 Chrome 或 Edge 直接打开 `tools/hub_control.html`，点「连接设备」选择 `AI USB HUB` 即可。WebHID / Web Serial 都走浏览器原生接口，不用装驱动、不用起服务。
-
-### 4. 透传串口
+需要重启时，依次执行下面两条命令。等开发板电源指示灯熄灭后，再执行第二条。
 
 ```bash
-python tools/hub.py term                  # 交互式：回车发送，Ctrl-C 退出
-python tools/hub.py monitor --seconds 10  # 只监听
+python tools/hub.py port 1 off
+python tools/hub.py port 1 on
 ```
 
-## 固件
+要捕获最早的启动日志，先在另一个终端启动监听，再执行上面的重启操作。
+
+```bash
+python -m pip install pyserial
+python tools/hub.py monitor --seconds 30
+```
+
+## 接入 AI
+
+把 [usb-hub 技能目录](skills/usb-hub/) 整体复制到智能体的技能目录，保留 `SKILL.md`、`scripts/` 和 `references/` 等文件。按上面的步骤准备好依赖，让智能体在连接 HUB 的电脑上运行脚本。
+
+| 使用环境 | 技能安装位置 |
+| --- | --- |
+| Codex 或兼容 Agent Skills 的工具 | `~/.agents/skills/usb-hub/` |
+| Claude Code | `~/.claude/skills/usb-hub/` |
+| DSH | `~/.dsh/skills/usb-hub/` |
+
+也可以将 `usb-hub` 目录打包成 ZIP，上传到支持导入技能的 Claude 环境。
+
+接好 UART 后，试着让 AI 做一次冷启动验证。
+
+> 开发板接在 1 号口。先监听串口，再断电 1 秒并重新上电。检查启动日志里有没有 `v1.4.2`。如果 10 秒内没看到版本号，保存日志并告诉我最后一条输出。
+
+`v1.4.2` 是演示用的目标版本，请换成你的固件实际输出的版本号。日志判断和重试由智能体或上位机脚本执行。更多示例见 [技能说明](skills/usb-hub/SKILL.md)。
+
+## 硬件与工具
+
+| 功能 | 接口与用法 |
+| --- | --- |
+| USB 供电 | 3 个 USB-A 口，可分别控制供电。USB 2.0 Full-Speed |
+| 外部电源 | 5–30 V 外部供电通路，用 `python tools/hub.py ext on` 或 `ext off` 控制 |
+| 串口透传 | USB CDC ↔ UART，固定 115200 8N1。`python tools/hub.py term` 可交互收发 |
+| 主机控制 | [Python 命令行](tools/hub.py) 支持 Windows、Linux 和 macOS。网页通过 WebHID 和 Web Serial 访问设备 |
+| 控制器 | CH32V203F6P6 · RISC-V RV32IMAC · USB Bootloader |
+
+<details>
+<summary>设备识别与供电排查</summary>
+
+- 运行 `python tools/hub.py list` 查看 HID 接口、串口和当前后端。设备标识为 `1A86:FE0C`。
+- 重新上电后，给下游 USB 设备留几秒钟完成枚举。一次开启多个端口时，建议间隔至少 1 秒，减少上电浪涌对通信的影响。
+- 如果系统报告端口供电不足，请核对主机的供电预算和外设负载。
+
+</details>
+
+## 固件与开发
+
+[下载预编译固件](firmware/) · [查看烧写步骤](firmware/README.md) · [阅读 HID 协议](docs/protocol.md)
+
+<details>
+<summary>编译、分区与 USB 更新</summary>
 
 ### 分区布局
 
@@ -105,27 +129,31 @@ python tools/hub.py monitor --seconds 10  # 只监听
 
 ### 编译
 
-需要 RISC-V GCC（`riscv32-esp-elf-gcc` 或 `riscv-none-elf-gcc` 均可）：
+在 PowerShell 中运行 [构建脚本](build_boot.ps1)。若工具链位置与脚本默认值不同，用 `-ToolchainBin` 指定包含 `riscv32-esp-elf-gcc.exe` 的目录。
 
 ```powershell
-.\build_boot.ps1              # bootloader + 应用
-.\build_boot.ps1 -Only app    # 只编译应用
+.\build_boot.ps1              # Bootloader 和应用
+.\build_boot.ps1 -Only app    # 仅编译应用
 ```
 
-产物：`build/boot/boot.bin`、`build/app/app.bin`。
+产物为 `build/boot/boot.bin` 和 `build/app/app.bin`。
 
 ### 烧写
 
-| 场景 | 方法 |
-|---|---|
-| 新板子 / 救砖 | WCH-Link + SWD 烧写两个镜像 |
-| 日常更新应用 | `python tools/flash_boot.py app.bin --verify`（USB，约 15 秒） |
+新板首次烧写或恢复时，使用 WCH-Link 通过 SWD 写入两个镜像。已经装好 Bootloader 的 HUB 支持通过 USB 更新应用。
 
-USB 烧写的顺序很重要：**先运行脚本，再给板子上电**，因为 bootloader 只在上电后的 2 秒内接受命令。
+```bash
+python tools/flash_boot.py build/app/app.bin --verify
+```
 
-## 协议
+**先运行脚本，再给 HUB 上电。** Bootloader 在上电后的前 2 秒接收烧写命令。
 
-HID 通道使用厂商自定义 usage page，64 字节报告，文本命令：
+</details>
+
+<details>
+<summary>HID 命令速查</summary>
+
+HID 通道使用厂商自定义 Usage Page，每份报告长 64 字节。
 
 | 命令 | 回复 |
 |---|---|
@@ -136,7 +164,10 @@ HID 通道使用厂商自定义 usage page，64 字节报告，文本命令：
 
 细节见 [docs/protocol.md](docs/protocol.md)。
 
-## 仓库结构
+</details>
+
+<details>
+<summary>仓库结构</summary>
 
 ```
 AI-USB-HUB/
@@ -155,29 +186,10 @@ AI-USB-HUB/
 └── build_boot.ps1      构建脚本
 ```
 
-## AI 技能包
-
-`skills/usb-hub/` 是一个符合 **Agent Skills** 规范的技能包（`SKILL.md` + 脚本 + 文档），可以：
-
-- 打包成 zip 上传到 Claude（设置 → Capabilities → Skills）
-- 解压到 Claude Code 的 `~/.claude/skills/`
-- 解压到 Codex 或通用的 `~/.agents/skills/`
-- 直接放进 DSH 的 `~/.dsh/skills/`
-
-装上后，agent 就能理解"给端口 2 断电"这种指令并自己调用脚本。
-
-## 使用提示
-
-- **端口默认关闭**，需要显式打开。一次打开多个端口时建议间隔 1 秒以上，避免同时上电的浪涌影响 USB 通信。
-- 部分设备在接入时可能报告"端口供电不足"，这是主机侧对端口供电预算的提示；设备通常仍可正常使用。
-- 修改端口状态后，被控设备会经历一次真实的断电重连，枚举需要几秒钟。
-
-## 许可
-
-[MIT](LICENSE)
+</details>
 
 ---
 
 <p align="center">
-  <sub>Built with CH32V203F6P6 · RISC-V GCC · WebHID · Web Serial</sub>
+  <sub>QinmoTech · A programmable USB hub for automated power cycling and serial debugging · <a href="LICENSE">MIT License</a></sub>
 </p>
